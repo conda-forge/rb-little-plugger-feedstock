@@ -1,0 +1,57 @@
+schema_version: 1
+
+context:
+  name: little-plugger
+  version: "1.1.4"
+  ruby_min: "3.3"
+
+package:
+  name: rb-little-plugger
+  version: ${{ version }}
+
+source:
+  url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+  sha256: d5f347c00d9d648040ef7c17d6eb09d3d0719adf19ca30d1a3b6fb26d0a631bb
+
+build:
+  number: 2
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/little-plugger.rb
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+  - script:
+      - ruby -r little-plugger -e 'exit 0'
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r little-plugger -e 'exit 0'
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/little-plugger
+  license: MIT
+  license_file: LICENSE
+  summary: LittlePlugger is a module that provides Gem based plugin management. By extending your own class or module with LittlePlugger you can easily manage the loading and initializing of plugins provided by other gems.
+  documentation: https://www.rubydoc.info/gems/little-plugger
+  repository: https://github.com/TwP/little-plugger
+
+extra:
+  recipe-maintainers:
+    - mxr-conda
+    - sodre
+    - conda-forge/ruby
